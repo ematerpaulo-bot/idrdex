@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDR-Paraná · Painel DEX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#085041;--green-mid:#1D9E75;--green-light:#E1F5EE;--green-border:#9FE1CB;
+  --amber:#633806;--amber-mid:#EF9F27;--amber-light:#FAEEDA;--amber-border:#FAC775;
+  --red:#791F1F;--red-mid:#E24B4A;--red-light:#FCEBEB;
+  --blue:#0C447C;--blue-mid:#378ADD;--blue-light:#E6F1FB;--blue-border:#B5D4F4;
+  --gray-50:#F7F6F3;--gray-100:#EEECEA;--gray-200:#D3D1C7;--gray-400:#888780;
+  --gray-700:#444441;--gray-900:#1C1C1A;
+  --text:#1C1C1A;--text-muted:#888780;--text-hint:#B4B2A9;
+  --border:rgba(0,0,0,0.1);--border-strong:rgba(0,0,0,0.18);
+  --radius:8px;--radius-lg:12px;--radius-xl:16px;
+  --font:'DM Sans',sans-serif;--font-mono:'DM Mono',monospace;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,0.08),0 2px 4px rgba(0,0,0,0.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--gray-50);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+input,select,textarea,button{font-family:var(--font)}
+
+/* AUTH */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--green) 0%,#0f6e56 100%)}
+.auth-card{background:#fff;border-radius:var(--radius-xl);padding:2.5rem;width:100%;max-width:380px;box-shadow:var(--shadow-md)}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:2rem}
+.auth-logo-mark{width:40px;height:40px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.auth-logo-mark svg{width:22px;height:22px;fill:#fff}
+.auth-logo-text{font-size:15px;font-weight:600;color:var(--gray-900);line-height:1.2}
+.auth-logo-sub{font-size:11px;color:var(--text-muted);font-weight:400}
+.auth-title{font-size:20px;font-weight:600;margin-bottom:4px}
+.auth-sub{font-size:13px;color:var(--text-muted);margin-bottom:1.5rem}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--gray-700);margin-bottom:5px}
+.field input{width:100%;padding:10px 12px;border:1px solid var(--border-strong);border-radius:var(--radius);font-size:13px;transition:border-color .15s;outline:none;background:#fff}
+.field input:focus{border-color:var(--green-mid);box-shadow:0 0 0 3px rgba(29,158,117,0.1)}
+.btn-login{width:100%;padding:11px;background:var(--green);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;transition:background .15s;margin-top:4px}
+.btn-login:hover{background:#0f6e56}
+.auth-error{font-size:12px;color:var(--red-mid);margin-top:10px;padding:8px 12px;background:var(--red-light);border-radius:var(--radius);display:none}
+
+/* APP */
+#app-screen{display:none;min-height:100vh;background:var(--gray-50)}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 1.5rem;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar-logo{width:28px;height:28px;background:var(--green);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.topbar-logo svg{width:16px;height:16px;fill:#fff}
+.topbar-name{font-size:13px;font-weight:600;color:var(--gray-900)}
+.topbar-dept{font-size:11px;color:var(--text-muted)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.user-pill{display:flex;align-items:center;gap:7px;background:var(--gray-100);border-radius:20px;padding:4px 12px 4px 4px}
+.user-avatar{width:24px;height:24px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--green)}
+.user-name{font-size:12px;font-weight:500;color:var(--gray-700)}
+.btn-logout{font-size:12px;color:var(--text-muted);background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:var(--radius);transition:background .15s}
+.btn-logout:hover{background:var(--gray-100);color:var(--text)}
+.role-badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px}
+.role-diretor{background:var(--green-light);color:var(--green)}
+.role-chefe{background:var(--blue-light);color:var(--blue)}
+.role-assessor{background:var(--amber-light);color:var(--amber)}
+
+/* NAV */
+.nav{display:flex;gap:2px;padding:0 1.5rem;background:#fff;border-bottom:1px solid var(--border)}
+.nav-btn{padding:10px 14px;font-size:13px;color:var(--text-muted);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;font-family:var(--font);font-weight:400}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--green);border-bottom-color:var(--green);font-weight:500}
+
+/* MAIN */
+.main{padding:1.5rem;max-width:1100px;margin:0 auto}
+.section{display:none}.section.active{display:block}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:var(--shadow)}
+.card-title{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+
+/* METRIC */
+.metric{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem}
+.metric-label{font-size:11px;color:var(--text-muted);margin-bottom:4px}
+.metric-value{font-size:24px;font-weight:600;line-height:1}
+.metric-sub{font-size:11px;color:var(--text-hint);margin-top:4px}
+.mv-ok{color:var(--green-mid)}.mv-warn{color:var(--amber-mid)}.mv-danger{color:var(--red-mid)}.mv-none{color:var(--gray-400)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.b-ok{background:var(--green-light);color:var(--green)}
+.b-warn{background:var(--amber-light);color:var(--amber)}
+.b-danger{background:var(--red-light);color:var(--red)}
+.b-none{background:var(--gray-100);color:var(--text-muted)}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-ok{background:var(--green-mid)}.dot-warn{background:var(--amber-mid)}.dot-danger{background:var(--red-mid)}.dot-none{background:var(--gray-200)}
+
+/* ASSESSORIA ROWS */
+.item-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--gray-100)}
+.item-row:last-child{border-bottom:none}
+.item-name{flex:1;font-size:13px;font-weight:500;min-width:0}
+.item-obs{font-size:11px;color:var(--text-muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-resp{font-size:10px;color:var(--text-hint);margin-top:1px}
+.item-time{font-size:10px;color:var(--text-hint);white-space:nowrap}
+
+/* DEPT TAG */
+.dept-tag{font-size:11px;font-weight:500;padding:3px 8px;border-radius:6px}
+.dt-dcp{background:var(--green-light);color:var(--green)}
+.dt-drn{background:#EAF3DE;color:#27500A}
+.dt-dsr{background:var(--blue-light);color:var(--blue)}
+
+/* FORM */
+.ff{margin-bottom:12px}
+.ff label{display:block;font-size:12px;font-weight:500;color:var(--gray-700);margin-bottom:5px}
+.ff input,.ff select,.ff textarea{width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:var(--radius);font-size:13px;outline:none;transition:border-color .15s;background:#fff;color:var(--text)}
+.ff input:focus,.ff select:focus,.ff textarea:focus{border-color:var(--green-mid);box-shadow:0 0 0 3px rgba(29,158,117,0.1)}
+.ff textarea{height:70px;resize:vertical}
+.btn-save{background:var(--green);color:#fff;border:none;border-radius:var(--radius);padding:9px 20px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s}
+.btn-save:hover{background:#0f6e56}
+.btn-save:disabled{background:var(--gray-200);color:var(--text-hint);cursor:not-allowed}
+.btn-outline{background:#fff;color:var(--text);border:1px solid var(--border-strong);border-radius:var(--radius);padding:8px 16px;font-size:12px;cursor:pointer;transition:background .15s}
+.btn-outline:hover{background:var(--gray-50)}
+.feedback{font-size:12px;color:var(--green-mid);padding:8px 12px;background:var(--green-light);border-radius:var(--radius);margin-top:10px;display:none}
+
+/* WHATSAPP */
+.wa-box{background:#f0fdf4;border:1px solid var(--green-border);border-radius:var(--radius-lg);padding:1.25rem;margin-top:12px}
+.wa-header{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--green);margin-bottom:10px}
+.wa-msg{font-family:var(--font-mono);font-size:11.5px;color:#1C4532;white-space:pre-wrap;line-height:1.8;background:#fff;border-radius:var(--radius);padding:12px;border:1px solid var(--green-border);max-height:320px;overflow-y:auto}
+.btn-copy{display:inline-flex;align-items:center;gap:6px;background:var(--green-mid);color:#fff;border:none;border-radius:var(--radius);padding:8px 16px;font-size:12px;font-weight:500;cursor:pointer;transition:background .15s;margin-top:10px}
+.btn-copy:hover{background:var(--green)}
+
+/* PENDING BANNER */
+.banner{display:flex;align-items:center;gap:10px;background:var(--amber-light);border:1px solid var(--amber-border);border-radius:var(--radius);padding:10px 14px;margin-bottom:1rem;font-size:12px;color:var(--amber)}
+.banner-icon{font-size:16px;flex-shrink:0}
+
+/* TAB SWITCHER */
+.tab-sw{display:flex;gap:4px;margin-bottom:1rem;background:var(--gray-100);border-radius:var(--radius);padding:3px}
+.tab-sw-btn{flex:1;padding:6px 10px;font-size:12px;font-weight:500;border:none;border-radius:6px;cursor:pointer;background:transparent;color:var(--text-muted);transition:all .15s;font-family:var(--font)}
+.tab-sw-btn.active{background:#fff;color:var(--text);box-shadow:var(--shadow)}
+
+/* REGIONAIS */
+.meso-section{margin-bottom:1.5rem}
+.meso-title{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.meso-count{background:var(--gray-100);color:var(--text-hint);font-size:10px;padding:1px 7px;border-radius:20px;font-weight:400}
+.ur-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.ur-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;border-left-width:3px}
+.ur-card.ok{border-left-color:var(--green-mid)}
+.ur-card.warn{border-left-color:var(--amber-mid)}
+.ur-card.danger{border-left-color:var(--red-mid)}
+.ur-card.none{border-left-color:var(--gray-200)}
+.ur-name{font-size:12px;font-weight:600;margin-bottom:5px}
+.ur-status-row{display:flex;gap:4px}
+.ur-btn{flex:1;padding:4px;border:1px solid var(--border);border-radius:5px;font-size:10px;cursor:pointer;background:#fff;transition:all .15s;font-family:var(--font)}
+.ur-btn:hover{border-color:var(--border-strong);background:var(--gray-50)}
+.ur-btn.selected-ok{background:var(--green-light);border-color:var(--green-border);color:var(--green);font-weight:500}
+.ur-btn.selected-warn{background:var(--amber-light);border-color:var(--amber-border);color:var(--amber);font-weight:500}
+.ur-btn.selected-danger{background:var(--red-light);color:var(--red);font-weight:500}
+
+/* RESTRICTED */
+.restricted{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem;text-align:center;color:var(--text-muted)}
+.restricted svg{width:40px;height:40px;margin-bottom:1rem;opacity:.3}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:var(--gray-50);display:flex;align-items:center;justify-content:center;z-index:999;font-size:13px;color:var(--text-muted)}
+.spinner{width:28px;height:28px;border:2px solid var(--gray-200);border-top-color:var(--green-mid);border-radius:50%;animation:spin .7s linear infinite;margin-right:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spinner"></div>Carregando...</div>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      </div>
+      <div>
+        <div class="auth-logo-text">IDR-Paraná</div>
+        <div class="auth-logo-sub">Diretoria de Extensão Rural</div>
+      </div>
+    </div>
+    <div class="auth-title">Bem-vindo</div>
+    <div class="auth-sub">Acesse com seu e-mail institucional</div>
+    <div class="field"><label>E-mail</label><input type="email" id="login-email" placeholder="seu@idr.pr.gov.br"></div>
+    <div class="field"><label>Senha</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+    <button class="btn-login" onclick="fazerLogin()">Entrar</button>
+    <div class="auth-error" id="auth-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      </div>
+      <div>
+        <div class="topbar-name">IDR-Paraná · DEX</div>
+        <div class="topbar-dept" id="topbar-dept">Diretoria de Extensão Rural</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="role-badge" id="role-badge"></span>
+      <div class="user-pill">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <span class="user-name" id="user-name-display">...</span>
+      </div>
+      <button class="btn-logout" onclick="fazerLogout()">Sair</button>
+    </div>
+  </div>
+
+  <div class="nav" id="main-nav">
+    <button class="nav-btn active" onclick="showTab('painel',this)">Painel</button>
+    <button class="nav-btn" onclick="showTab('input',this)" id="nav-input">Atualizar status</button>
+    <button class="nav-btn" onclick="showTab('disparo',this)" id="nav-disparo">Disparos WhatsApp</button>
+    <button class="nav-btn" onclick="showTab('regionais',this)" id="nav-regionais">Unidades Regionais</button>
+  </div>
+
+  <div class="main">
+    <!-- PAINEL -->
+    <div class="section active" id="tab-painel">
+      <div class="grid4" id="metrics-grid"></div>
+      <div id="banner-pendentes" class="banner" style="display:none">
+        <span class="banner-icon">⏰</span>
+        <span id="banner-txt"></span>
+      </div>
+      <div id="painel-content"></div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="section" id="tab-input">
+      <div style="max-width:520px">
+        <div class="card">
+          <div class="card-title">Atualizar status semanal</div>
+          <div id="input-dept-sw" class="tab-sw" style="display:none"></div>
+          <div class="ff"><label>Assessoria / área</label><select id="inp-assessoria"></select></div>
+          <div class="ff">
+            <label>Status desta semana</label>
+            <select id="inp-status">
+              <option value="ok">✅ No prazo</option>
+              <option value="warn">🟡 Em risco</option>
+              <option value="danger">🔴 Atrasado</option>
+            </select>
+          </div>
+          <div class="ff"><label>Observação (opcional)</label><textarea id="inp-obs" placeholder="Descreva brevemente o andamento, próximos passos ou impedimentos..."></textarea></div>
+          <div class="ff"><label>Seu nome (responsável)</label><input type="text" id="inp-resp" placeholder="Nome e cargo"></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:4px">
+            <button class="btn-save" onclick="salvarStatus()">Salvar atualização</button>
+          </div>
+          <div class="feedback" id="inp-feedback">✓ Atualização salva! Visível para todos em tempo real.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISPAROS -->
+    <div class="section" id="tab-disparo">
+      <div class="card" style="max-width:620px">
+        <div class="card-title">Gerar mensagem — WhatsApp</div>
+        <div class="ff">
+          <label>Tipo de mensagem</label>
+          <select id="disp-tipo" onchange="gerarMsg()">
+            <option value="cobranca">Cobrança de atualização semanal</option>
+            <option value="alerta">Alerta — itens em risco ou atrasados</option>
+            <option value="resumo">Resumo semanal do painel</option>
+            <option value="reuniao">Convite de reunião</option>
+          </select>
+        </div>
+        <div id="ff-reuniao" style="display:none">
+          <div class="ff"><label>Data e horário</label><input type="text" id="disp-data" placeholder="Ex: quinta-feira, 05/06, às 14h" oninput="gerarMsg()"></div>
+          <div class="ff"><label>Link ou local</label><input type="text" id="disp-link" placeholder="Ex: Google Meet — meet.google.com/xxx" oninput="gerarMsg()"></div>
+          <div class="ff"><label>Pauta principal</label><input type="text" id="disp-pauta" placeholder="Ex: Revisão do Plano Estadual de ATER" oninput="gerarMsg()"></div>
+        </div>
+        <div class="wa-box">
+          <div class="wa-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Mensagem gerada
+          </div>
+          <div class="wa-msg" id="wa-msg"></div>
+          <button class="btn-copy" onclick="copiarMsg()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+            Copiar mensagem
+          </button>
+          <div id="copy-fb" style="font-size:11px;color:var(--green-mid);margin-top:6px;display:none">✓ Copiado para a área de transferência!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGIONAIS -->
+    <div class="section" id="tab-regionais">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <div style="font-size:15px;font-weight:600">23 Unidades Regionais</div>
+        <select id="filtro-ur" onchange="renderRegionais()" style="font-size:12px;padding:5px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:#fff;color:var(--text);cursor:pointer">
+          <option value="todos">Todas</option>
+          <option value="ok">No prazo</option>
+          <option value="warn">Em risco</option>
+          <option value="danger">Atrasado</option>
+          <option value="none">Sem atualização</option>
+        </select>
+      </div>
+      <div id="regionais-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+// ——— CONFIG FIREBASE ———
+const firebaseConfig = {
+  apiKey: "AIzaSyBj3NUkhgYwoFlXjCj7cEVx4Dz9oB8OUMw",
+  authDomain: "idr-parana-dex.firebaseapp.com",
+  projectId: "idr-parana-dex",
+  storageBucket: "idr-parana-dex.firebasestorage.app",
+  messagingSenderId: "904840427873",
+  appId: "1:904840427873:web:5be55a5460fb23c11ead20",
+  measurementId: "G-97K2PHTYNH"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// ——— DADOS ESTÁTICOS ———
+const ASSESSORIAS = {
+  dcp: ['Agroindústria','Aquicultura e Pesca','Café','Fruticultura','Olericultura','Pecuária de Corte','Pecuária de Leite','Grãos Sustentáveis','Feijão e Cereais de Inverno','Sericicultura','Sanidade Agropecuária'],
+  drn: ['Agroecologia','Energias Renováveis','Segurança Hídrica','Irrigação e Hidrologia'],
+  dsr: ['Crédito Rural','Organizações Rurais','Promoção Social e Cidadania','Turismo Rural']
+};
+const DEPT_LABEL = {dcp:'DCP — Cadeias Produtivas', drn:'DRN — Recursos Naturais', dsr:'DSR — Desenvolvimento Social'};
+const MESORREGIOES = [
+  {nome:'Norte', urs:['Apucarana','Cornélio Procópio','Ivaiporã','Londrina','Santo Antonio da Platina']},
+  {nome:'Noroeste', urs:['Campo Mourão','Cianorte','Maringá','Paranavaí','Umuarama']},
+  {nome:'Oeste', urs:['Cascavel','Toledo']},
+  {nome:'Sudoeste', urs:['Dois Vizinhos','Francisco Beltrão','Pato Branco']},
+  {nome:'Centro', urs:['Guarapuava','Laranjeiras do Sul','Pitanga']},
+  {nome:'Centro-Sul', urs:['Irati','Ponta Grossa','União da Vitória']},
+  {nome:'RMC e Litoral', urs:['Curitiba','Paranaguá']}
+];
+const STATUS_LABEL = {ok:'No prazo', warn:'Em risco', danger:'Atrasado', none:'—'};
+const STATUS_CLASS = {ok:'b-ok', warn:'b-warn', danger:'b-danger', none:'b-none'};
+const DOT_CLASS = {ok:'dot-ok', warn:'dot-warn', danger:'dot-danger', none:'dot-none'};
+
+// ——— ESTADO ———
+let currentUser = null;
+let userProfile = null;
+let statusData = {};
+let urData = {};
+let unsubscribeStatus = null;
+let unsubscribeUr = null;
+
+// ——— SEMANA ———
+function getSemanaKey() {
+  const d = new Date();
+  const day = d.getDay();
+  const monday = new Date(d);
+  monday.setDate(d.getDate() - (day === 0 ? 6 : day - 1));
+  return monday.toISOString().slice(0, 10);
+}
+function getSemanaLabel() {
+  const key = getSemanaKey();
+  const d = new Date(key + 'T12:00:00');
+  const e = new Date(d); e.setDate(d.getDate() + 6);
+  const fmt = x => x.toLocaleDateString('pt-BR', {day:'2-digit',month:'2-digit'});
+  return `Semana ${fmt(d)} a ${fmt(e)}`;
+}
+
+// ——— AUTH ———
+function fazerLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const err = document.getElementById('auth-error');
+  err.style.display = 'none';
+  if (!email || !pass) { err.textContent = 'Preencha e-mail e senha.'; err.style.display = 'block'; return; }
+  auth.signInWithEmailAndPassword(email, pass)
+    .catch(e => { err.textContent = 'E-mail ou senha incorretos.'; err.style.display = 'block'; });
+}
+
+function fazerLogout() {
+  if (unsubscribeStatus) unsubscribeStatus();
+  if (unsubscribeUr) unsubscribeUr();
+  auth.signOut();
+}
+
+document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') fazerLogin(); });
+
+auth.onAuthStateChanged(async user => {
+  if (user) {
+    currentUser = user;
+    const snap = await db.collection('usuarios').doc(user.uid).get();
+    if (!snap.exists) {
+      document.getElementById('loading').innerHTML = '<div style="text-align:center;color:#E24B4A">Perfil não encontrado.<br>Entre em contato com o administrador.</div>';
+      return;
+    }
+    userProfile = snap.data();
+    iniciarApp();
+  } else {
+    currentUser = null;
+    userProfile = null;
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('app-screen').style.display = 'none';
+  }
+});
+
+// ——— INICIAR APP ———
+function iniciarApp() {
+  const p = userProfile;
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  document.getElementById('loading').style.display = 'none';
+
+  const initials = (p.nome || '?').split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+  document.getElementById('user-avatar').textContent = initials;
+  document.getElementById('user-name-display').textContent = p.nome || user.email;
+
+  const roleMap = {diretor:'Diretor', chefe_dcp:'Chefe DCP', chefe_drn:'Chefe DRN', chefe_dsr:'Chefe DSR', assessor:'Assessor(a)'};
+  const roleClass = {diretor:'role-diretor', chefe_dcp:'role-chefe', chefe_drn:'role-chefe', chefe_dsr:'role-chefe', assessor:'role-assessor'};
+  const rb = document.getElementById('role-badge');
+  rb.textContent = roleMap[p.role] || p.role;
+  rb.className = 'role-badge ' + (roleClass[p.role] || '');
+
+  configurarNavPorPerfil();
+  configurarInputPorPerfil();
+  escutarStatus();
+  escutarURs();
+}
+
+function configurarNavPorPerfil() {
+  const role = userProfile.role;
+  if (role === 'assessor') {
+    document.getElementById('nav-disparo').style.display = 'none';
+    document.getElementById('nav-regionais').style.display = 'none';
+  }
+}
+
+function configurarInputPorPerfil() {
+  const role = userProfile.role;
+  const sw = document.getElementById('input-dept-sw');
+  const sel = document.getElementById('inp-assessoria');
+
+  if (role === 'diretor') {
+    sw.style.display = 'flex';
+    sw.innerHTML = Object.entries(DEPT_LABEL).map(([ dept, label], i) =>
+      `<button class="tab-sw-btn${i===0?' active':''}" onclick="setInputDept('${dept}',this)">${dept.toUpperCase()}</button>`
+    ).join('');
+    preencherAssessorias('dcp');
+  } else if (role.startsWith('chefe_')) {
+    const dept = role.replace('chefe_', '');
+    preencherAssessorias(dept);
+  } else if (role === 'assessor') {
+    sel.innerHTML = `<option value="${userProfile.assessoria}">${userProfile.assessoria}</option>`;
+    sel.disabled = true;
+    if (userProfile.resp) document.getElementById('inp-resp').value = userProfile.resp;
+  }
+}
+
+function preencherAssessorias(dept) {
+  const sel = document.getElementById('inp-assessoria');
+  sel.innerHTML = ASSESSORIAS[dept].map(a => `<option value="${dept}||${a}">${a}</option>`).join('');
+}
+
+function setInputDept(dept, btn) {
+  document.querySelectorAll('#input-dept-sw .tab-sw-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  preencherAssessorias(dept);
+}
+
+// ——— FIRESTORE LISTENERS ———
+function escutarStatus() {
+  const semana = getSemanaKey();
+  unsubscribeStatus = db.collection('status').doc(semana).onSnapshot(snap => {
+    statusData = snap.exists ? snap.data() : {};
+    renderPainel();
+    gerarMsg();
+  });
+}
+
+function escutarURs() {
+  const semana = getSemanaKey();
+  unsubscribeUr = db.collection('regionais').doc(semana).onSnapshot(snap => {
+    urData = snap.exists ? snap.data() : {};
+    renderRegionais();
+  });
+}
+
+// ——— SALVAR STATUS ———
+async function salvarStatus() {
+  const role = userProfile.role;
+  const sel = document.getElementById('inp-assessoria');
+  const st = document.getElementById('inp-status').value;
+  const obs = document.getElementById('inp-obs').value.trim();
+  const resp = document.getElementById('inp-resp').value.trim();
+  const btn = document.querySelector('.btn-save');
+
+  let dept, nome;
+  if (role === 'assessor') {
+    dept = userProfile.dept;
+    nome = userProfile.assessoria;
+  } else {
+    [dept, nome] = sel.value.split('||');
+  }
+  if (!dept || !nome) return;
+
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+  const semana = getSemanaKey();
+  const key = `${dept}__${nome.replace(/\s+/g,'_').replace(/[^a-zA-Z0-9_]/g,'')}`;
+  await db.collection('status').doc(semana).set({
+    [key]: {dept, nome, status: st, obs, resp, updatedAt: new Date().toISOString()}
+  }, {merge: true});
+  btn.disabled = false;
+  btn.textContent = 'Salvar atualização';
+  document.getElementById('inp-obs').value = '';
+  const fb = document.getElementById('inp-feedback');
+  fb.style.display = 'block';
+  setTimeout(() => fb.style.display = 'none', 3000);
+}
+
+// ——— RENDER PAINEL ———
+function renderPainel() {
+  const role = userProfile.role;
+  let deptsVisiveis = ['dcp','drn','dsr'];
+  if (role === 'chefe_dcp') deptsVisiveis = ['dcp'];
+  else if (role === 'chefe_drn') deptsVisiveis = ['drn'];
+  else if (role === 'chefe_dsr') deptsVisiveis = ['dsr'];
+  else if (role === 'assessor') deptsVisiveis = [userProfile.dept];
+
+  let ok=0, warn=0, danger=0, none=0;
+  let html = '';
+
+  deptsVisiveis.forEach(dept => {
+    const assessoriasVisiveis = role === 'assessor'
+      ? [userProfile.assessoria]
+      : ASSESSORIAS[dept];
+
+    const deptLabel = DEPT_LABEL[dept];
+    const deptColors = {dcp:'dt-dcp', drn:'dt-drn', dsr:'dt-dsr'};
+    html += `<div class="card" style="margin-bottom:12px">
+      <div class="card-title"><span class="dept-tag ${deptColors[dept]}">${dept.toUpperCase()}</span> <span style="margin-left:6px">${deptLabel}</span></div>`;
+
+    assessoriasVisiveis.forEach(nome => {
+      const key = `${dept}__${nome.replace(/\s+/g,'_').replace(/[^a-zA-Z0-9_]/g,'')}`;
+      const entry = statusData[key] || {};
+      const st = entry.status || 'none';
+      if (st==='ok') ok++; else if (st==='warn') warn++; else if (st==='danger') danger++; else none++;
+      html += `<div class="item-row">
+        <div class="dot ${DOT_CLASS[st]}"></div>
+        <div style="flex:1;min-width:0">
+          <div class="item-name">${nome}</div>
+          ${entry.obs ? `<div class="item-obs">${entry.obs}</div>` : ''}
+          ${entry.resp ? `<div class="item-resp">Por: ${entry.resp}</div>` : ''}
+        </div>
+        <div style="text-align:right">
+          <span class="badge ${STATUS_CLASS[st]}">${STATUS_LABEL[st]}</span>
+          ${entry.updatedAt ? `<div class="item-time">${new Date(entry.updatedAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</div>` : ''}
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+
+  document.getElementById('painel-content').innerHTML = html;
+
+  if (role === 'diretor' || role.startsWith('chefe_')) {
+    document.getElementById('metrics-grid').innerHTML = `
+      <div class="metric"><div class="metric-label">No prazo</div><div class="metric-value mv-ok">${ok}</div><div class="metric-sub">assessorias</div></div>
+      <div class="metric"><div class="metric-label">Em risco</div><div class="metric-value mv-warn">${warn}</div><div class="metric-sub">requerem atenção</div></div>
+      <div class="metric"><div class="metric-label">Atrasado</div><div class="metric-value mv-danger">${danger}</div><div class="metric-sub">ação imediata</div></div>
+      <div class="metric"><div class="metric-label">Sem atualização</div><div class="metric-value mv-none">${none}</div><div class="metric-sub">${getSemanaLabel()}</div></div>`;
+    const banner = document.getElementById('banner-pendentes');
+    if (none > 0 && (role === 'diretor' || role.startsWith('chefe_'))) {
+      banner.style.display = 'flex';
+      document.getElementById('banner-txt').textContent = `${none} assessoria${none>1?'s':''}  sem atualização esta semana.`;
+    } else { banner.style.display = 'none'; }
+  } else {
+    document.getElementById('metrics-grid').style.display = 'none';
+    document.getElementById('banner-pendentes').style.display = 'none';
+  }
+}
+
+// ——— RENDER REGIONAIS ———
+function renderRegionais() {
+  if (userProfile.role === 'assessor') return;
+  const filtro = document.getElementById('filtro-ur').value;
+  let html = '';
+  MESORREGIOES.forEach(m => {
+    const urs = filtro === 'todos' ? m.urs : m.urs.filter(u => (urData[u] || 'none') === filtro);
+    if (!urs.length) return;
+    html += `<div class="meso-section"><div class="meso-title">${m.nome}<span class="meso-count">${urs.length} UR${urs.length>1?'s':''}</span></div><div class="ur-grid">`;
+    urs.forEach(u => {
+      const st = urData[u] || 'none';
+      html += `<div class="ur-card ${st}">
+        <div class="ur-name">${u}</div>
+        <div class="ur-status-row">
+          <button class="ur-btn${st==='ok'?' selected-ok':''}" onclick="setUrStatus('${u}','ok')">✅ OK</button>
+          <button class="ur-btn${st==='warn'?' selected-warn':''}" onclick="setUrStatus('${u}','warn')">🟡</button>
+          <button class="ur-btn${st==='danger'?' selected-danger':''}" onclick="setUrStatus('${u}','danger')">🔴</button>
+        </div>
+      </div>`;
+    });
+    html += '</div></div>';
+  });
+  document.getElementById('regionais-container').innerHTML = html || '<div style="color:var(--text-muted);font-size:13px;padding:1rem 0">Nenhuma unidade com esse status.</div>';
+}
+
+async function setUrStatus(ur, st) {
+  const semana = getSemanaKey();
+  await db.collection('regionais').doc(semana).set({[ur]: st}, {merge: true});
+}
+
+// ——— WHATSAPP ———
+function gerarMsg() {
+  const tipo = document.getElementById('disp-tipo').value;
+  const ffr = document.getElementById('ff-reuniao');
+  ffr.style.display = tipo === 'reuniao' ? 'block' : 'none';
+  const semana = getSemanaLabel();
+  let ok=0, warn=0, danger=0, none=0;
+  const pendentes = {};
+  const criticos = [];
+
+  ['dcp','drn','dsr'].forEach(dept => {
+    ASSESSORIAS[dept].forEach(nome => {
+      const key = `${dept}__${nome.replace(/\s+/g,'_').replace(/[^a-zA-Z0-9_]/g,'')}`;
+      const st = (statusData[key] || {}).status || 'none';
+      if (st==='ok') ok++; else if (st==='warn') warn++; else if (st==='danger') danger++; else none++;
+      if (st==='none') { if (!pendentes[dept]) pendentes[dept]=[]; pendentes[dept].push(nome); }
+      if (st==='warn'||st==='danger') criticos.push({dept, nome, st, obs:(statusData[key]||{}).obs||''});
+    });
+  });
+
+  let msg = '';
+  if (tipo === 'cobranca') {
+    msg = `*IDR-Paraná — DEX | Extensão Rural*\n📋 *Atualização semanal de status*\n${semana}\n\nOlá, equipe!\n\nSolicito que cada responsável registre o status das suas ações até *sexta-feira, às 18h*.\n\n`;
+    Object.entries(pendentes).forEach(([dept, nomes]) => {
+      msg += `*${DEPT_LABEL[dept]}*\nAguardando:\n`;
+      nomes.forEach(n => msg += `• ${n}\n`);
+      msg += '\n';
+    });
+    if (Object.keys(pendentes).length === 0) msg += '✅ Todas as assessorias já atualizaram!\n\n';
+    msg += `Acesse o painel para atualizar.\n\n*Diretor de Extensão Rural\nIDR-Paraná*`;
+  } else if (tipo === 'alerta') {
+    msg = `*IDR-Paraná — DEX | Extensão Rural*\n⚠️ *Alerta — situações críticas*\n${semana}\n\n`;
+    if (!criticos.length) { msg += '✅ Nenhum item em risco ou atrasado nesta semana.'; }
+    else {
+      msg += `${criticos.length} item(ns) requerem atenção:\n\n`;
+      criticos.forEach(i => {
+        msg += `${i.st==='danger'?'🔴':'🟡'} *${i.nome}* (${i.dept.toUpperCase()})\n`;
+        if (i.obs) msg += `   ${i.obs}\n`;
+        msg += '\n';
+      });
+      msg += `Por favor, informe as providências tomadas.\n\n*Diretor de Extensão Rural\nIDR-Paraná*`;
+    }
+  } else if (tipo === 'resumo') {
+    msg = `*IDR-Paraná — DEX | Extensão Rural*\n📊 *Resumo semanal*\n${semana}\n\n`;
+    msg += `✅ No prazo: ${ok}\n🟡 Em risco: ${warn}\n🔴 Atrasado: ${danger}\n⬜ Sem atualização: ${none}\n\n`;
+    ['dcp','drn','dsr'].forEach(dept => {
+      msg += `*${DEPT_LABEL[dept]}*\n`;
+      ASSESSORIAS[dept].forEach(nome => {
+        const key = `${dept}__${nome.replace(/\s+/g,'_').replace(/[^a-zA-Z0-9_]/g,'')}`;
+        const st = (statusData[key]||{}).status||'none';
+        const icon = st==='ok'?'✅':st==='warn'?'🟡':st==='danger'?'🔴':'⬜';
+        msg += `${icon} ${nome}\n`;
+      });
+      msg += '\n';
+    });
+    msg += `*Diretor de Extensão Rural\nIDR-Paraná*`;
+  } else if (tipo === 'reuniao') {
+    const data = document.getElementById('disp-data').value || '[data e horário]';
+    const link = document.getElementById('disp-link').value || '[link/local]';
+    const pauta = document.getElementById('disp-pauta').value || '[pauta]';
+    msg = `*IDR-Paraná — DEX | Extensão Rural*\n📅 *Convite de reunião*\n\nOlá, equipe!\n\n🗓 *Data:* ${data}\n📍 *Local/Link:* ${link}\n📋 *Pauta:* ${pauta}\n\nConfirme sua participação.\n\n*Diretor de Extensão Rural\nIDR-Paraná*`;
+  }
+  document.getElementById('wa-msg').textContent = msg;
+}
+
+function copiarMsg() {
+  const txt = document.getElementById('wa-msg').textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const fb = document.getElementById('copy-fb');
+    fb.style.display = 'block';
+    setTimeout(() => fb.style.display = 'none', 2500);
+  });
+}
+
+// ——— TABS ———
+function showTab(t, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+  btn.classList.add('active');
+  if (t === 'regionais') renderRegionais();
+  if (t === 'disparo') gerarMsg();
+}
+
+document.getElementById('disp-tipo').addEventListener('change', gerarMsg);
+</script>
+
+<!--
+==========================================================
+REGRAS DE SEGURANÇA — COLE NO FIRESTORE → REGRAS
+==========================================================
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /usuarios/{uid} {
+      allow read: if request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /status/{semana} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+    match /regionais/{semana} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+  }
+}
+==========================================================
+COMO CADASTRAR USUÁRIOS — via Firebase Console:
+1. Authentication → Adicionar usuário (email + senha)
+2. Firestore → coleção "usuarios" → novo documento com o UID do usuário:
+   - nome: "João Silva"
+   - role: "diretor" | "chefe_dcp" | "chefe_drn" | "chefe_dsr" | "assessor"
+   - dept: "dcp" (só para assessores)
+   - assessoria: "Pecuária de Leite" (só para assessores)
+   - resp: "João Silva — Assessor de Pecuária de Leite" (só para assessores)
+==========================================================
+-->
+</body>
+</html>
